@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator HPP & Harga Jual</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e2e0d8;
+    --border2: #ccc9bc;
+    --text: #1a1916;
+    --muted: #6b6960;
+    --hint: #9e9b90;
+    --accent: #2563eb;
+    --accent-bg: #eff4ff;
+    --accent-text: #1d4ed8;
+    --green: #166534;
+    --green-bg: #f0fdf4;
+    --amber: #92400e;
+    --amber-bg: #fffbeb;
+    --red: #991b1b;
+    --red-bg: #fef2f2;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--text);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-icon svg { width: 18px; height: 18px; fill: white; }
+  .logo-text { font-size: 15px; font-weight: 600; }
+  .logo-sub { font-size: 11px; color: var(--muted); margin-top: -2px; }
+
+  .badge-free {
+    font-size: 11px; padding: 3px 10px;
+    background: var(--green-bg); color: var(--green);
+    border-radius: 99px; border: 1px solid #bbf7d0;
+    font-weight: 500;
+  }
+
+  main {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 2rem 0 2.5rem;
+  }
+  .hero h1 { font-size: 26px; font-weight: 600; margin-bottom: 8px; }
+  .hero p { font-size: 14px; color: var(--muted); max-width: 420px; margin: 0 auto; }
+
+  .tab-bar {
+    display: flex;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 4px;
+    gap: 2px;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+  }
+  .tab {
+    flex: 1; padding: 8px 12px;
+    border-radius: 7px; border: none;
+    background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    color: var(--muted); transition: all 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+
+  .section-title {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); margin-bottom: 1rem;
+  }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+
+  @media (max-width: 560px) {
+    .row, .row3 { grid-template-columns: 1fr 1fr; }
+    .row3 .field:last-child { grid-column: span 2; }
+  }
+  @media (max-width: 400px) {
+    .row, .row3 { grid-template-columns: 1fr; }
+    .row3 .field:last-child { grid-column: auto; }
+  }
+
+  .field label {
+    display: block; font-size: 12px;
+    color: var(--muted); margin-bottom: 4px; font-weight: 500;
+  }
+  .field input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit; font-size: 13px;
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.15s;
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .field input::-webkit-outer-spin-button,
+  .field input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .field input:focus { border-color: var(--accent); }
+  .field input[type=text] { background: var(--surface2); }
+  .field .hint { font-size: 11px; color: var(--hint); margin-top: 3px; }
+
+  .add-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 12px; border-radius: var(--radius-sm);
+    border: 1px dashed var(--border2); background: transparent;
+    font-family: inherit; font-size: 12px; color: var(--muted);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .add-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+  .breakdown-row {
+    display: flex; justify-content: space-between;
+    align-items: center; padding: 4px 0;
+    font-size: 13px; border-bottom: 1px solid transparent;
+  }
+  .breakdown-row .bl { color: var(--muted); }
+  .breakdown-row .br { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .breakdown-row.total {
+    padding: 8px 0 0; margin-top: 4px;
+    border-top: 1px solid var(--border);
+  }
+  .breakdown-row.total .bl { font-weight: 600; font-size: 14px; color: var(--text); }
+  .breakdown-row.total .br { font-size: 15px; color: var(--accent-text); }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px; margin-top: 1rem;
+  }
+  .metric {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+  }
+  .metric .ml { font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+  .metric .mv { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .metric .ms { font-size: 11px; color: var(--hint); margin-top: 2px; }
+  .metric.blue { background: var(--accent-bg); border-color: #bfdbfe; }
+  .metric.blue .mv { color: var(--accent-text); }
+  .metric.green { background: var(--green-bg); border-color: #bbf7d0; }
+  .metric.green .mv { color: var(--green); }
+  .metric.amber { background: var(--amber-bg); border-color: #fde68a; }
+  .metric.amber .mv { color: var(--amber); }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 0.75rem 0; }
+
+  .formula-note {
+    font-size: 11px; color: var(--hint);
+    margin-top: 0.75rem; line-height: 1.7;
+  }
+  .formula-note code {
+    background: var(--surface2);
+    padding: 1px 5px; border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px; color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem 1.5rem;
+    font-size: 12px;
+    color: var(--hint);
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3V3zm11 0h7v7h-7V3zm0 11h7v7h-7v-7zM3 14h7v7H3v-7z"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">Kalkulator HPP</div>
+        <div class="logo-sub">Harga Pokok Penjualan &amp; Harga Jual</div>
+      </div>
+    </div>
+    <span class="badge-free">Gratis</span>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Hitung HPP &amp; Harga Jual</h1>
+    <p>Masukkan biaya produksi, overhead, dan target margin untuk mendapatkan rekomendasi harga jual yang akurat.</p>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('produksi')">Produksi / Makanan</button>
+    <button class="tab" onclick="switchTab('jasa')">Jasa / Layanan</button>
+    <button class="tab" onclick="switchTab('reseller')">Reseller / Trading</button>
+  </div>
+
+  <!-- ===== TAB PRODUKSI ===== -->
+  <div class="tab-content active" id="tab-produksi">
+
+    <div class="section">
+      <p class="section-title">Biaya Bahan Baku (per batch / produksi)</p>
+      <div id="bahan-rows">
+        <div class="row bahan-row">
+          <div class="field"><label>Nama bahan</label><input type="text" placeholder="Tepung terigu" oninput="hitung()"></div>
+          <div class="field"><label>Biaya (Rp)</label><input type="number" placeholder="0" min="0" oninput="hitung()"></div>
+        </div>
+        <div class="row bahan-row">
+          <div class="field"><label>Nama bahan</label><input type="text" placeholder="Gula pasir" oninput="hitung()"></div>
+          <div class="field"><label>Biaya (Rp)</label><input type="number" placeholder="0" min="0" oninput="hitung()"></div>
+        </div>
+        <div class="row bahan-row">
+          <div class="field"><label>Nama bahan</label><input type="text" placeholder="Telur, mentega, dll" oninput="hitung()"></div>
+          <div class="field"><label>Biaya (Rp)</label><input type="number" placeholder="0" min="0" oninput="hitung()"></div>
+        </div>
+      </div>
+      <button class="add-btn" onclick="tambahBahan()">+ Tambah bahan</button>
+    </div>
+
+    <div class="section">
+      <p class="section-title">Biaya Overhead &amp; Operasional (per batch)</p>
+      <div class="row3">
+        <div class="field"><label>Tenaga kerja (Rp)</label><input type="number" id="tenaga" placeholder="0" min="0" oninput="hitung()"></div>
+        <div class="field"><label>Gas / Listrik (Rp)</label><input type="number" id="utilitas" placeholder="0" min="0" oninput="hitung()"></div>
+        <div class="field"><label>Kemasan (Rp)</label><input type="number" id="kemasan" placeholder="0" min="0" oninput="hitung()"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>Sewa / depresiasi (Rp)</label><input type="number" id="sewa" placeholder="0" min="0" oninput="hitung()"></div>
+        <div class="field"><label>Biaya lain-lain (Rp)</label><input type="number" id="lainlain" placeholder="0" min="0" oninput="hitung()"></div>
+        <div class="field"><label>Jumlah produk (pcs)</label><input type="number" id="jumlah" placeholder="1" min="1" value="1" oninput="hitung()"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-title">Target Keuntungan &amp; Biaya Jual</p>
+      <div class="row3">
+        <div class="field">
+          <label>Margin keuntungan (%)</label>
+          <input type="number" id="margin" placeholder="30" min="0" max="999" value="30" oninput="hitung()">
+          <div class="hint">% mark-up dari HPP</div>
+        </div>
+        <div class="field">
+          <label>Komisi / marketplace (%)</label>
+          <input type="number" id="komisi" placeholder="0" min="0" max="100" value="0" oninput="hitung()">
+          <div class="hint">Shopee, Tokopedia, reseller</div>
+        </div>
+        <div class="field">
+          <label>PPN (%)</label>
+          <input type="number" id="ppn" placeholder="0" min="0" max="100" value="0" oninput="hitung()">
+          <div class="hint">11% jika wajib pajak</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-title">Hasil Perhitungan</p>
+      <div id="breakdown"></div>
+      <div class="metrics" id="metrics"></div>
+      <div class="formula-note">
+        Rumus: <code>HPP/unit = (Bahan + Overhead) ÷ Jumlah</code> &nbsp;·&nbsp;
+        <code>Harga Jual = HPP × (1 + Margin%) + Komisi + PPN</code>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== TAB JASA ===== -->
+  <div class="tab-content" id="tab-jasa">
+    <div class="section">
+      <p class="section-title">Biaya Langsung Jasa</p>
+      <div class="row3">
+        <div class="field"><label>Biaya tenaga kerja (Rp)</label><input type="number" id="j_tk" placeholder="0" min="0" value="0" oninput="hitungJasa()"></div>
+        <div class="field"><label>Bahan / material (Rp)</label><input type="number" id="j_mat" placeholder="0" min="0" value="0" oninput="hitungJasa()"></div>
+        <div class="field"><label>Transportasi (Rp)</label><input type="number" id="j_trans" placeholder="0" min="0" value="0" oninput="hitungJasa()"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>Overhead (Rp)</label><input type="number" id="j_oh" placeholder="0" min="0" value="0" oninput="hitungJasa()"></div>
+        <div class="field"><label>Alat / penyusutan (Rp)</label><input type="number" id="j_alat" placeholder="0" min="0" value="0" oninput="hitungJasa()"></div>
+        <div class="field"><label>Lain-lain (Rp)</label><input type="number" id="j_lain" placeholder="0" min="0" value="0" oninput="hitungJasa()"></div>
+      </div>
+    </div>
+    <div class="section">
+      <p class="section-title">Target &amp; Pajak</p>
+      <div class="row3">
+        <div class="field">
+          <label>Margin keuntungan (%)</label>
+          <input type="number" id="j_margin" placeholder="20" value="20" min="0" oninput="hitungJasa()">
+        </div>
+        <div class="field">
+          <label>PPN (%)</label>
+          <input type="number" id="j_ppn" placeholder="0" value="0" min="0" oninput="hitungJasa()">
+        </div>
+        <div class="field">
+          <label>PPh / Withholding (%)</label>
+          <input type="number" id="j_pph" placeholder="0" value="0" min="0" oninput="hitungJasa()">
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <p class="section-title">Hasil Perhitungan</p>
+      <div id="breakdown-jasa"></div>
+      <div class="metrics" id="metrics-jasa"></div>
+    </div>
+  </div>
+
+  <!-- ===== TAB RESELLER ===== -->
+  <div class="tab-content" id="tab-reseller">
+    <div class="section">
+      <p class="section-title">Harga Pokok Pembelian</p>
+      <div class="row3">
+        <div class="field"><label>Harga beli / unit (Rp)</label><input type="number" id="r_beli" placeholder="0" min="0" value="0" oninput="hitungReseller()"></div>
+        <div class="field"><label>Ongkos kirim (Rp)</label><input type="number" id="r_ongkir" placeholder="0" min="0" value="0" oninput="hitungReseller()"></div>
+        <div class="field"><label>Biaya lain (Rp)</label><input type="number" id="r_biaya" placeholder="0" min="0" value="0" oninput="hitungReseller()"></div>
+      </div>
+    </div>
+    <div class="section">
+      <p class="section-title">Biaya Jual &amp; Target</p>
+      <div class="row3">
+        <div class="field">
+          <label>Margin keuntungan (%)</label>
+          <input type="number" id="r_margin" placeholder="25" value="25" min="0" oninput="hitungReseller()">
+          <div class="hint">% mark-up dari HPP</div>
+        </div>
+        <div class="field">
+          <label>Biaya marketplace (%)</label>
+          <input type="number" id="r_fee" placeholder="0" value="0" min="0" oninput="hitungReseller()">
+          <div class="hint">Shopee, Tokopedia, dll</div>
+        </div>
+        <div class="field">
+          <label>PPN (%)</label>
+          <input type="number" id="r_ppn" placeholder="0" value="0" min="0" oninput="hitungReseller()">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Harga jual ingin dicapai (Rp) — opsional</label>
+          <input type="number" id="r_target" placeholder="Isi untuk cek margin" min="0" value="0" oninput="hitungReseller()">
+          <div class="hint">Bandingkan dengan harga jual rekomendasi</div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <p class="section-title">Hasil Perhitungan</p>
+      <div id="breakdown-reseller"></div>
+      <div class="metrics" id="metrics-reseller"></div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Kalkulator HPP &amp; Harga Jual — Gratis, tanpa iklan, tanpa data tersimpan.<br>
+  Semua perhitungan dilakukan lokal di browser Anda.
+</footer>
+
+<script>
+const fmt = n => 'Rp\u00A0' + Math.round(n).toLocaleString('id-ID');
+const pct = n => n.toFixed(1) + '%';
+
+function switchTab(name) {
+  ['produksi','jasa','reseller'].forEach((n, i) => {
+    document.querySelectorAll('.tab')[i].classList.toggle('active', n === name);
+    document.getElementById('tab-' + n).classList.toggle('active', n === name);
+  });
+}
+
+function tambahBahan() {
+  const div = document.createElement('div');
+  div.className = 'row bahan-row';
+  div.innerHTML = '<div class="field"><label>Nama bahan</label><input type="text" placeholder="Nama bahan" oninput="hitung()"></div><div class="field"><label>Biaya (Rp)</label><input type="number" placeholder="0" min="0" oninput="hitung()"></div>';
+  document.getElementById('bahan-rows').appendChild(div);
+}
+
+function hitung() {
+  let totalBahan = 0;
+  document.querySelectorAll('#tab-produksi .bahan-row').forEach(r => {
+    totalBahan += parseFloat(r.querySelectorAll('input')[1].value) || 0;
+  });
+  const tenaga = parseFloat(document.getElementById('tenaga').value) || 0;
+  const utilitas = parseFloat(document.getElementById('utilitas').value) || 0;
+  const kemasan = parseFloat(document.getElementById('kemasan').value) || 0;
+  const sewa = parseFloat(document.getElementById('sewa').value) || 0;
+  const lainlain = parseFloat(document.getElementById('lainlain').value) || 0;
+  const jumlah = Math.max(1, parseFloat(document.getElementById('jumlah').value) || 1);
+  const margin = parseFloat(document.getElementById('margin').value) || 0;
+  const komisi = parseFloat(document.getElementById('komisi').value) || 0;
+  const ppn = parseFloat(document.getElementById('ppn').value) || 0;
+
+  const totalOH = tenaga + utilitas + kemasan + sewa + lainlain;
+  const totalBiaya = totalBahan + totalOH;
+  const hpp = totalBiaya / jumlah;
+  const laba = hpp * margin / 100;
+  const sebelumFee = hpp + laba;
+  const biayaFee = sebelumFee * komisi / 100;
+  const sebelumPPN = sebelumFee + biayaFee;
+  const biayaPPN = sebelumPPN * ppn / 100;
+  const hargaJual = sebelumPPN + biayaPPN;
+  const realMargin = hargaJual > 0 ? (laba / hargaJual) * 100 : 0;
+
+  document.getElementById('breakdown').innerHTML = `
+    <div class="breakdown-row"><span class="bl">Total bahan baku</span><span class="br">${fmt(totalBahan)}</span></div>
+    <div class="breakdown-row"><span class="bl">Total overhead &amp; operasional</span><span class="br">${fmt(totalOH)}</span></div>
+    <div class="breakdown-row"><span class="bl">Total biaya produksi (${jumlah} pcs)</span><span class="br">${fmt(totalBiaya)}</span></div>
+    <div class="breakdown-row"><span class="bl">HPP per unit</span><span class="br">${fmt(hpp)}</span></div>
+    <div class="breakdown-row"><span class="bl">Keuntungan per unit (${margin}% mark-up)</span><span class="br">+ ${fmt(laba)}</span></div>
+    ${komisi > 0 ? `<div class="breakdown-row"><span class="bl">Biaya komisi/marketplace (${komisi}%)</span><span class="br">+ ${fmt(biayaFee)}</span></div>` : ''}
+    ${ppn > 0 ? `<div class="breakdown-row"><span class="bl">PPN (${ppn}%)</span><span class="br">+ ${fmt(biayaPPN)}</span></div>` : ''}
+    <div class="breakdown-row total"><span class="bl">Harga jual rekomendasi</span><span class="br">${fmt(hargaJual)}</span></div>
+  `;
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric blue"><div class="ml">HPP / unit</div><div class="mv">${fmt(hpp)}</div></div>
+    <div class="metric blue"><div class="ml">Harga jual</div><div class="mv">${fmt(hargaJual)}</div></div>
+    <div class="metric green"><div class="ml">Laba bersih / unit</div><div class="mv">${fmt(laba)}</div><div class="ms">Margin ${pct(realMargin)} dari harga jual</div></div>
+    <div class="metric amber"><div class="ml">Laba total (${jumlah} pcs)</div><div class="mv">${fmt(laba * jumlah)}</div></div>
+  `;
+}
+
+function hitungJasa() {
+  const tk = parseFloat(document.getElementById('j_tk').value) || 0;
+  const mat = parseFloat(document.getElementById('j_mat').value) || 0;
+  const trans = parseFloat(document.getElementById('j_trans').value) || 0;
+  const oh = parseFloat(document.getElementById('j_oh').value) || 0;
+  const alat = parseFloat(document.getElementById('j_alat').value) || 0;
+  const lain = parseFloat(document.getElementById('j_lain').value) || 0;
+  const margin = parseFloat(document.getElementById('j_margin').value) || 0;
+  const ppn = parseFloat(document.getElementById('j_ppn').value) || 0;
+  const pph = parseFloat(document.getElementById('j_pph').value) || 0;
+
+  const hpp = tk + mat + trans + oh + alat + lain;
+  const laba = hpp * margin / 100;
+  const sebelumPajak = hpp + laba;
+  const biayaPPN = sebelumPajak * ppn / 100;
+  const biayaPPH = sebelumPajak * pph / 100;
+  const hargaJual = sebelumPajak + biayaPPN + biayaPPH;
+  const realMargin = hargaJual > 0 ? (laba / hargaJual) * 100 : 0;
+
+  document.getElementById('breakdown-jasa').innerHTML = `
+    <div class="breakdown-row"><span class="bl">Total HPP jasa</span><span class="br">${fmt(hpp)}</span></div>
+    <div class="breakdown-row"><span class="bl">Keuntungan (${margin}%)</span><span class="br">+ ${fmt(laba)}</span></div>
+    ${ppn > 0 ? `<div class="breakdown-row"><span class="bl">PPN (${ppn}%)</span><span class="br">+ ${fmt(biayaPPN)}</span></div>` : ''}
+    ${pph > 0 ? `<div class="breakdown-row"><span class="bl">PPh / withholding (${pph}%)</span><span class="br">+ ${fmt(biayaPPH)}</span></div>` : ''}
+    <div class="breakdown-row total"><span class="bl">Harga jual rekomendasi</span><span class="br">${fmt(hargaJual)}</span></div>
+  `;
+  document.getElementById('metrics-jasa').innerHTML = `
+    <div class="metric blue"><div class="ml">HPP jasa</div><div class="mv">${fmt(hpp)}</div></div>
+    <div class="metric blue"><div class="ml">Harga jual</div><div class="mv">${fmt(hargaJual)}</div></div>
+    <div class="metric green"><div class="ml">Laba bersih</div><div class="mv">${fmt(laba)}</div><div class="ms">Margin ${pct(realMargin)} dari harga jual</div></div>
+  `;
+}
+
+function hitungReseller() {
+  const beli = parseFloat(document.getElementById('r_beli').value) || 0;
+  const ongkir = parseFloat(document.getElementById('r_ongkir').value) || 0;
+  const biaya = parseFloat(document.getElementById('r_biaya').value) || 0;
+  const margin = parseFloat(document.getElementById('r_margin').value) || 0;
+  const fee = parseFloat(document.getElementById('r_fee').value) || 0;
+  const ppn = parseFloat(document.getElementById('r_ppn').value) || 0;
+  const target = parseFloat(document.getElementById('r_target').value) || 0;
+
+  const hpp = beli + ongkir + biaya;
+  const laba = hpp * margin / 100;
+  const sebelumFee = hpp + laba;
+  const biayaFee = sebelumFee * fee / 100;
+  const sebelumPPN = sebelumFee + biayaFee;
+  const biayaPPN = sebelumPPN * ppn / 100;
+  const hargaJual = sebelumPPN + biayaPPN;
+  const realMargin = hargaJual > 0 ? (laba / hargaJual) * 100 : 0;
+
+  let targetHTML = '';
+  if (target > 0 && hpp > 0) {
+    const marginTarget = ((target - hpp) / hpp) * 100;
+    const labaTarget = target - hpp;
+    const selisih = target - hargaJual;
+    targetHTML = `
+      <hr class="divider">
+      <div class="breakdown-row"><span class="bl">Harga jual target Anda</span><span class="br">${fmt(target)}</span></div>
+      <div class="breakdown-row"><span class="bl">Margin dari target</span><span class="br">${pct(marginTarget)} (laba ${fmt(labaTarget)})</span></div>
+      <div class="breakdown-row"><span class="bl">${selisih >= 0 ? 'Sisa ruang diskon' : 'Kekurangan dari rekomendasi'}</span><span class="br" style="color:${selisih >= 0 ? 'var(--green)' : 'var(--red)'}">${fmt(Math.abs(selisih))}</span></div>
+    `;
+  }
+
+  document.getElementById('breakdown-reseller').innerHTML = `
+    <div class="breakdown-row"><span class="bl">Harga beli + ongkir + biaya lain</span><span class="br">${fmt(hpp)}</span></div>
+    <div class="breakdown-row"><span class="bl">Keuntungan (${margin}%)</span><span class="br">+ ${fmt(laba)}</span></div>
+    ${fee > 0 ? `<div class="breakdown-row"><span class="bl">Biaya marketplace (${fee}%)</span><span class="br">+ ${fmt(biayaFee)}</span></div>` : ''}
+    ${ppn > 0 ? `<div class="breakdown-row"><span class="bl">PPN (${ppn}%)</span><span class="br">+ ${fmt(biayaPPN)}</span></div>` : ''}
+    <div class="breakdown-row total"><span class="bl">Harga jual rekomendasi</span><span class="br">${fmt(hargaJual)}</span></div>
+    ${targetHTML}
+  `;
+  document.getElementById('metrics-reseller').innerHTML = `
+    <div class="metric blue"><div class="ml">HPP / unit</div><div class="mv">${fmt(hpp)}</div></div>
+    <div class="metric blue"><div class="ml">Harga jual</div><div class="mv">${fmt(hargaJual)}</div></div>
+    <div class="metric green"><div class="ml">Laba bersih</div><div class="mv">${fmt(laba)}</div><div class="ms">Margin ${pct(realMargin)} dari harga jual</div></div>
+  `;
+}
+
+hitung(); hitungJasa(); hitungReseller();
+</script>
+</body>
+</html>
